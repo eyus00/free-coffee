@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>free coffee by @eyus00</title>
+
+  <style>
+    :root {
+      --mcd-bg: #1b1b1b;
+      --mcd-card: #262626;
+      --mcd-red: #da291c;
+      --mcd-red-hover: #b81f14;
+      --mcd-yellow: #ffc72c;
+      --mcd-yellow-muted: #d1a821;
+      --mcd-text: #f5f5f5;
+      --mcd-subtext: #9b9b9b;
+      --eyus-accent: #ff5e57;
+      --eyus-accent-hover: #ff3e2a;
+      --font-clean: ui-monospace, SFMono-Regular, Menlo, monospace;
+      --main-transition: all 0.25s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--mcd-bg);
+      color: var(--mcd-text);
+      font-family: var(--font-clean);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .wrapper {
+      background: var(--mcd-card);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 420px;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 400;
+      text-transform: lowercase;
+      color: var(--mcd-yellow);
+    }
+
+    h1 a {
+      color: var(--eyus-accent);
+      text-decoration: none;
+    }
+
+    h1 a:hover {
+      color: var(--eyus-accent-hover);
+    }
+
+    p {
+      font-size: 0.9rem;
+      color: var(--mcd-subtext);
+      text-transform: lowercase;
+    }
+
+    button {
+      border: none;
+      border-radius: 4px;
+      padding: 0.8rem;
+      font-size: 0.95rem;
+      text-transform: lowercase;
+      font-family: var(--font-clean);
+      cursor: pointer;
+      transition: var(--main-transition);
+    }
+
+    .gen-btn {
+      width: 100%;
+      background: var(--mcd-red);
+      color: #fff;
+    }
+
+    .gen-btn:hover {
+      background: var(--mcd-red-hover);
+    }
+
+    .button-row {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .web-btn,
+    .app-btn {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--mcd-yellow-muted);
+      color: var(--mcd-yellow-muted);
+      transition: var(--main-transition);
+    }
+
+    .web-btn:hover,
+    .app-btn:hover {
+      border-color: var(--mcd-yellow);
+      color: var(--mcd-yellow);
+      background: #1f1f1f;
+    }
+
+    .last-used,
+    .code-display {
+      font-size: 0.8rem;
+      color: var(--mcd-subtext);
+      text-transform: lowercase;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .visible {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    @media (max-width: 480px) {
+      .wrapper {
+        padding: 1.5rem 1rem;
+      }
+      h1 {
+        font-size: 1.1rem;
+      }
+      button {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1>free coffee by <a href="https://eys0.fyi" target="_blank">@eyus00</a></h1>
+    <p>generate a new link below</p>
+
+    <button id="genBtn" class="gen-btn" onclick="generateLinks()">generate</button>
+
+    <div id="buttonRow" class="button-row">
+      <button id="webBtn" class="web-btn" onclick="openLink('web')">open web</button>
+      <button id="appBtn" class="app-btn" onclick="openLink('app')">open app</button>
+    </div>
+
+    <div id="lastUsed" class="last-used"></div>
+    <div id="codeDisplay" class="code-display"></div>
+  </div>
+
+  <script>
+    let webUrl = '';
+    let appUrl = '';
+    let lastCode = '';
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const lastTime = localStorage.getItem("lastUsedTime");
+      const el = document.getElementById("lastUsed");
+      if (lastTime) {
+        el.textContent = `last used on ${lastTime}`;
+        el.classList.add("visible");
+      }
+    });
+
+    function generateRandomCode(length = 14) {
+      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    }
+
+    function formatDateTime(date) {
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      return `${day}.${month}.${year} at ${hours}:${minutes}`;
+    }
+
+    function generateLinks() {
+      const code = generateRandomCode();
+      lastCode = code;
+      const baseWeb = 'https://link.mcdapps.com/fi/mcfeedback?code=';
+      const interactionId = '6758186a9d489f1063411d41';
+      webUrl = baseWeb + code;
+      const deepWebUrl = `https://mcdapps.com/interaction/${interactionId}?code=${code}`;
+      const encodedWebUrl = encodeURIComponent(deepWebUrl);
+      appUrl = `gmalite://gmalite-smartweb?weburl=${encodedWebUrl}`;
+
+      document.getElementById('buttonRow').style.display = 'flex';
+
+      const now = new Date();
+      const formattedTime = formatDateTime(now);
+      localStorage.setItem("lastUsedTime", formattedTime);
+
+      const el = document.getElementById("lastUsed");
+      el.textContent = `last used on ${formattedTime}`;
+      el.classList.add("visible");
+
+      const codeEl = document.getElementById('codeDisplay');
+      codeEl.textContent = `code: ${lastCode}`;
+      codeEl.classList.add('visible');
+
+      const genBtn = document.getElementById("genBtn");
+      genBtn.textContent = "regenerate";
+    }
+
+    function openLink(type) {
+      if (type === 'web' && webUrl) window.open(webUrl, '_blank');
+      if (type === 'app' && appUrl) window.location.href = appUrl;
+    }
+  </script>
+</body>
+</html>
