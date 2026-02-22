@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>kāfēi by @eyus00</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -20,44 +20,74 @@
   --font: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-* { box-sizing: border-box; margin:0; padding:0; }
-html, body { height:100%; background: var(--bg); font-family: var(--font);
-  color:white; display:flex; justify-content:center; align-items:center; }
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  height:100%;
+  background: var(--bg);
+  font-family: var(--font);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
 
 .wrapper {
-  background: var(--card); border-radius:12px; width:100%; max-width:420px;
-  padding:2rem 1.5rem; display:flex; flex-direction:column; align-items:center;
-  gap:1rem; animation: fadeIn .5s ease;
+  background: var(--card);
+  border-radius:12px;
+  width:100%;
+  max-width:420px;
+  padding:2rem 1.5rem;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  animation: fadeIn .5s ease;
 }
 
-h1 { font-size:1.2rem; font-weight:400; text-transform:lowercase; color:var(--yellow); }
+h1 { font-size:1.2rem; font-weight:400; text-transform:lowercase; color:var(--yellow); margin-bottom:0.5rem; }
 h1 a { color: var(--yellow); text-decoration: underline; }
-p { font-size:.85rem; color: var(--sub); text-transform: lowercase; }
+
+p { font-size:.85rem; color: var(--sub); margin-bottom:1rem; }
 
 button {
-  border:none; border-radius:6px; padding:.8rem; width:100%;
-  font-family: var(--font); font-size:.9rem; cursor:pointer; transition:.25s ease;
+  border:none;
+  border-radius:6px;
+  padding:.8rem;
+  width:100%;
+  font-family: var(--font);
+  font-size:.9rem;
+  cursor:pointer;
+  transition:.25s ease;
 }
 
-.gen-btn { background:var(--red); color:white; }
+.gen-btn { background:var(--red); color:white; margin-bottom:0.5rem; }
 .gen-btn:hover { background:var(--red-hover); transform:scale(1.03); }
 
-.web-btn { background:transparent; border:1px solid var(--yellow-muted); color:var(--yellow-muted); display:none; }
+.web-btn { background:transparent; border:1px solid var(--yellow-muted); color:var(--yellow-muted); display:none; margin-bottom:0.5rem; }
 .web-btn:hover { border-color: var(--yellow); color: var(--yellow); }
 
-.separator { font-size:.75rem; color:var(--sub); opacity:0; transition:.4s ease; }
+.separator { font-size:.75rem; color:var(--sub); opacity:0; margin-bottom:0.5rem; transition:.4s ease; }
 .separator.show { opacity:1; }
 
-.qr-wrapper { display:none; flex-direction:column; align-items:center; gap:.4rem; opacity:0; transform:translateY(8px); transition:.4s ease; }
+.qr-wrapper { display:none; flex-direction:column; align-items:center; gap:.4rem; opacity:0; transform:translateY(8px); transition:.4s ease; margin-bottom:0.5rem; }
 .qr-wrapper.show { opacity:1; transform:translateY(0); }
 
-.qr-note { font-size:.72rem; color:var(--sub); text-transform: lowercase; }
+.qr-note { font-size:.72rem; color:var(--sub); text-transform: lowercase; margin-bottom:0.25rem; }
 .qr-box { background: var(--box); padding:12px; border-radius:8px; }
 
 #qrContainer svg { width: 140px; height: 140px; }
 
-.last-used, .code-display { font-size:.72rem; color:var(--sub); opacity:0; transition:.3s ease; }
+.last-code-container { display:flex; flex-direction:column; align-items:center; gap:0.25rem; margin-top:0.25rem; }
+
+.last-used, .code-display {
+  font-size:.72rem;
+  color:var(--sub);
+  opacity:0;
+  transition:.3s ease;
+}
+
 .last-used.visible, .code-display.visible { opacity:1; }
+
 .code-display { font-style: italic; }
 
 @keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
@@ -83,8 +113,10 @@ button {
   </div>
 </div>
 
-<div id="lastUsed" class="last-used"></div>
-<div id="codeDisplay" class="code-display"></div>
+<div class="last-code-container">
+  <div id="lastUsed" class="last-used"></div>
+  <div id="codeDisplay" class="code-display"></div>
+</div>
 
 </div>
 
@@ -106,6 +138,13 @@ function generateRandomCode(len=14){
   return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
 }
 
+// format time HH:MM
+function formatTime(date){
+  const h = String(date.getHours()).padStart(2,'0');
+  const m = String(date.getMinutes()).padStart(2,'0');
+  return `${h}:${m}`;
+}
+
 // On load, restore last code if exists
 window.addEventListener("DOMContentLoaded", ()=>{
   const lastTime = localStorage.getItem("lastUsedTime");
@@ -117,15 +156,13 @@ window.addEventListener("DOMContentLoaded", ()=>{
     lastUsedEl.classList.add("visible");
     codeEl.textContent=`#${lastCode}`;
     codeEl.classList.add("visible");
-  } else {
-    // hide elements that should only appear after generate
-    webBtn.style.display="none";
-    separator.style.display="none";
-    qrWrapper.style.display="none";
   }
+  // hide optional elements
+  webBtn.style.display="none";
+  separator.style.display="none";
+  qrWrapper.style.display="none";
 });
 
-// Generate / regenerate
 genBtn.addEventListener("click", generateLinks);
 
 function generateLinks(){
@@ -139,10 +176,9 @@ function generateLinks(){
   appUrl=`gmalite://gmalite-smartweb?weburl=${encodeURIComponent(deepWeb)}`;
 
   const now = new Date();
-  const time = now.toLocaleString();
+  const time = formatTime(now);
   localStorage.setItem("lastUsedTime", time);
 
-  // Update UI
   genBtn.textContent="regenerate";
 
   lastUsedEl.textContent=`last used on ${time}`;
@@ -151,14 +187,13 @@ function generateLinks(){
   codeEl.textContent=`#${code}`;
   codeEl.classList.add("visible");
 
-  // Only show web button + QR if mobile is false
   if(!isMobile){
     separator.style.display="block";
     separator.classList.add("show");
-    qrWrapper.style.display="flex";
 
-    qrContainer.innerHTML = ""; // clear old QR
-    new QRCode(qrContainer, {
+    qrWrapper.style.display="flex";
+    qrContainer.innerHTML = "";
+    new QRCode(qrContainer,{
       text: appUrl,
       width:140,
       height:140,
