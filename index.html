@@ -29,8 +29,7 @@ html, body {
   color:white;
   display:flex;
   justify-content:center;
-  align-items:flex-start;
-  padding-top:2rem;
+  align-items:center;
 }
 
 .wrapper {
@@ -125,6 +124,15 @@ button {
 }
 .note-toggle:hover { background: #2a2a2a; }
 
+.note-toggle span.arrow {
+  display:inline-block;
+  transition: transform .25s ease;
+}
+
+.note-toggle.open span.arrow {
+  transform: rotate(180deg);
+}
+
 .note-content {
   background: var(--box);
   color: var(--sub);
@@ -171,9 +179,9 @@ button {
 
 <!-- Bottom collapsible note -->
 <div class="bottom-note">
-  <div id="noteToggle" class="note-toggle">▲ Interaction Note</div>
+  <div id="noteToggle" class="note-toggle"><span class="arrow">▲</span> Note</div>
   <div id="noteContent" class="note-content">
-    Interaction IDs may expire. If the app QR/button doesn’t work, try using the “open web” button first to reliably claim your reward.
+    Interaction Id last updated on 02.2026. Expired interaction code might lead to app not performing correctly. When you claim the reward by pressing the open web button and through their site, it will work, but if the interaction id has expired, the open app link (button for mobile and QR code for PCs) might lead you to not be able to claim the reward.
   </div>
 </div>
 
@@ -193,9 +201,11 @@ const codeEl = document.getElementById("codeDisplay");
 
 const noteToggle = document.getElementById("noteToggle");
 const noteContent = document.getElementById("noteContent");
+const arrowSpan = noteToggle.querySelector(".arrow");
 
 noteToggle.addEventListener("click", ()=>{
   noteContent.classList.toggle("show");
+  noteToggle.classList.toggle("open");
 });
 
 function generateRandomCode(len=14){
