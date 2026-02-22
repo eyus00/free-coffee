@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>kāfēi by @eyus00</title>
 
+<!-- QRCode.js library -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
@@ -21,10 +22,8 @@
 }
 
 * { box-sizing: border-box; margin:0; padding:0; }
-html, body {
-  height:100%; background: var(--bg); font-family: var(--font);
-  color:white; display:flex; justify-content:center; align-items:center;
-}
+html, body { height:100%; background: var(--bg); font-family: var(--font);
+  color:white; display:flex; justify-content:center; align-items:center; }
 
 .wrapper {
   background: var(--card); border-radius:12px; width:100%; max-width:420px;
@@ -38,28 +37,30 @@ h1 a { color: var(--yellow); text-decoration: underline; }
 p { font-size:.85rem; color: var(--sub); text-transform: lowercase; }
 
 button {
-  border:none; border-radius:6px; padding:.7rem; width:100%;
+  border:none; border-radius:6px; padding:.8rem; width:100%;
   font-family: var(--font); font-size:.9rem; cursor:pointer; transition:.25s ease;
 }
+
 .gen-btn { background:var(--red); color:white; }
 .gen-btn:hover { background:var(--red-hover); transform:scale(1.03); }
+
 .web-btn { background:transparent; border:1px solid var(--yellow-muted); color:var(--yellow-muted); }
 .web-btn:hover { border-color: var(--yellow); color: var(--yellow); }
 
-.separator { font-size:.75rem; color:var(--sub); opacity:0; transition:.4s ease; margin:0.5rem 0; }
+.separator { font-size:.75rem; color:var(--sub); opacity:0; transition:.4s ease; }
 .separator.show { opacity:1; }
 
-.qr-wrapper { display:none; flex-direction:column; align-items:center; gap:.4rem; opacity:0; transform:translateY(6px); transition:.4s ease; }
+.qr-wrapper { display:none; flex-direction:column; align-items:center; gap:.4rem; opacity:0; transform:translateY(8px); transition:.4s ease; }
 .qr-wrapper.show { opacity:1; transform:translateY(0); }
 
-.qr-note { font-size:.75rem; color:var(--sub); text-transform: lowercase; }
-.qr-box { background: var(--box); padding:12px; border-radius:10px; }
+.qr-note { font-size:.72rem; color:var(--sub); text-transform: lowercase; }
+.qr-box { background: var(--box); padding:12px; border-radius:8px; }
 
-#qrContainer svg { width:140px !important; height:140px !important; } /* smaller QR size */
+#qrContainer svg { width: 140px; height: 140px; } /* smaller QR */
 
-.last-used, .code-display { font-size:.75rem; color:var(--sub); opacity:0; transition:.3s ease; margin-top:0.5rem; }
+.last-used, .code-display { font-size:.72rem; color:var(--sub); opacity:0; transition:.3s ease; }
+.last-used.visible, .code-display.visible { opacity:1; }
 .code-display { font-style: italic; }
-.visible { opacity:1; }
 
 @keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
 </style>
@@ -91,59 +92,62 @@ button {
 
 <script>
 let webUrl='', appUrl='';
-let lastCode='';
 let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let lastCode='';
 
-document.addEventListener("DOMContentLoaded", ()=>{
+document.addEventListener("DOMContentLoaded",()=>{
   const lastTime = localStorage.getItem("lastUsedTime");
-  const lastCodeStored = localStorage.getItem("lastCode");
-  const btn = document.getElementById("genBtn");
-  if(lastTime && lastCodeStored){
-    document.getElementById("lastUsed").textContent = `last used on ${lastTime}`;
+  const storedCode = localStorage.getItem("lastUsedCode");
+  if(lastTime && storedCode){
+    lastCode = storedCode;
+    document.getElementById("genBtn").textContent="regenerate";
+    document.getElementById("lastUsed").textContent=`last used on ${lastTime}`;
     document.getElementById("lastUsed").classList.add("visible");
-    lastCode = lastCodeStored;
-    document.getElementById("codeDisplay").textContent = `#${lastCode}`;
+    document.getElementById("codeDisplay").textContent=`#${lastCode}`;
     document.getElementById("codeDisplay").classList.add("visible");
-    btn.textContent = "regenerate";
   }
 });
 
 function generateRandomCode(len=14){
   const chars='abcdefghijklmnopqrstuvwxyz0123456789';
-  return Array.from({length: len}, ()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+  return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
 }
 
 function generateLinks(){
   const code=generateRandomCode();
   lastCode = code;
-  localStorage.setItem("lastCode", code);
+  localStorage.setItem("lastUsedCode", code);
 
   const interactionId='69319993592973aff52a2f84';
   webUrl=`https://link.mcdapps.com/fi/mcfeedback?code=${code}`;
   const deepWeb=`https://mcdapps.com/interaction/${interactionId}?code=${code}`;
   appUrl=`gmalite://gmalite-smartweb?weburl=${encodeURIComponent(deepWeb)}`;
 
-  document.getElementById("genBtn").textContent="regenerate";
-  document.getElementById("webBtn").style.display="block";
-  document.getElementById("separator").classList.add("show");
-
   const now = new Date();
   const time = now.toLocaleString();
   localStorage.setItem("lastUsedTime", time);
-  document.getElementById("lastUsed").textContent=`last used on ${time}`;
-  document.getElementById("lastUsed").classList.add("visible");
 
-  const codeEl = document.getElementById("codeDisplay");
-  codeEl.textContent = `#${code}`;
+  document.getElementById("genBtn").textContent="regenerate";
+
+  // last used info
+  const lastEl=document.getElementById("lastUsed");
+  lastEl.textContent=`last used on ${time}`;
+  lastEl.classList.add("visible");
+
+  const codeEl=document.getElementById("codeDisplay");
+  codeEl.textContent=`#${code}`;
   codeEl.classList.add("visible");
 
-  const qrWrapper=document.getElementById("qrWrapper");
-  const qrContainer=document.getElementById("qrContainer");
-  qrContainer.innerHTML="";
+  document.getElementById("webBtn").style.display="block";
 
   if(!isMobile){
+    document.getElementById("separator").classList.add("show");
+    const qrWrapper=document.getElementById("qrWrapper");
     qrWrapper.style.display="flex";
-    new QRCode(qrContainer,{
+
+    document.getElementById("qrContainer").innerHTML = ""; // clear old QR
+
+    new QRCode(document.getElementById("qrContainer"), {
       text: appUrl,
       width:140,
       height:140,
@@ -152,10 +156,8 @@ function generateLinks(){
       correctLevel:QRCode.CorrectLevel.L,
       useSVG:true
     });
+
     setTimeout(()=>qrWrapper.classList.add("show"),10);
-  }else{
-    qrWrapper.style.display="none";
-    qrWrapper.classList.remove("show");
   }
 }
 
