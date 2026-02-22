@@ -97,27 +97,48 @@ button {
 
 .code-display { font-style: italic; }
 
-.note-container {
-  width:100%;
-  margin-top:1rem;
-  text-align:left;
+@keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+/* Bottom collapsible note */
+.bottom-note {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  font-family: var(--font);
+  z-index: 999;
 }
 
 .note-toggle {
-  font-size:.85rem;
-  color:var(--sub);
-  cursor:pointer;
-  user-select:none;
+  background: var(--box);
+  color: var(--sub);
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  border-radius: 12px 12px 0 0;
+  text-align: center;
+  user-select: none;
+  font-size: .85rem;
+  transition: background .25s;
 }
+.note-toggle:hover { background: #2a2a2a; }
 
 .note-content {
+  background: var(--box);
+  color: var(--sub);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease, padding 0.25s ease;
   font-size:.72rem;
-  color:var(--sub);
-  margin-top:.25rem;
-  display:none;
+  padding: 0 1rem;
+  border-radius: 0 0 12px 12px;
 }
-
-@keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+.note-content.show {
+  max-height: 200px;
+  padding: 0.5rem 1rem;
+}
 </style>
 </head>
 
@@ -146,14 +167,14 @@ button {
   <div id="codeDisplay" class="code-display"></div>
 </div>
 
-<!-- Collapsible Note -->
-<div class="note-container">
-  <div class="note-toggle" onclick="toggleNote()">&#x3C; note</div>
-  <div id="noteContent" class="note-content">
-    Interaction codes may expire. If expired, the app QR/button might not work. In such cases, try using “open web” button to claim the reward.
-  </div>
 </div>
 
+<!-- Bottom collapsible note -->
+<div class="bottom-note">
+  <div id="noteToggle" class="note-toggle">▲ Interaction Note</div>
+  <div id="noteContent" class="note-content">
+    Interaction IDs may expire. If the app QR/button doesn’t work, try using the “open web” button first to reliably claim your reward.
+  </div>
 </div>
 
 <script>
@@ -170,14 +191,12 @@ const qrContainer = document.getElementById("qrContainer");
 const lastUsedEl = document.getElementById("lastUsed");
 const codeEl = document.getElementById("codeDisplay");
 
-function toggleNote(){
-  const content = document.getElementById("noteContent");
-  if(content.style.display==="block"){
-    content.style.display="none";
-  } else {
-    content.style.display="block";
-  }
-}
+const noteToggle = document.getElementById("noteToggle");
+const noteContent = document.getElementById("noteContent");
+
+noteToggle.addEventListener("click", ()=>{
+  noteContent.classList.toggle("show");
+});
 
 function generateRandomCode(len=14){
   const chars='abcdefghijklmnopqrstuvwxyz0123456789';
