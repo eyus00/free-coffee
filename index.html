@@ -30,7 +30,6 @@ html, body {
   display:flex;
   justify-content:center;
   align-items:center;
-  padding:1rem;
 }
 
 .wrapper {
@@ -42,279 +41,182 @@ html, body {
   display:flex;
   flex-direction:column;
   align-items:center;
-  animation: fadeIn .6s ease;
-  gap: 1.5rem;           /* ← main rhythm control */
+  animation: fadeIn .5s ease;
 }
 
-header-area {
-  text-align:center;
-  display:flex;
-  flex-direction:column;
-  gap:0.5rem;
-}
+h1 { font-size:1.2rem; font-weight:400; text-transform:lowercase; color:var(--yellow); margin-bottom:0.5rem; }
+h1 a { color: var(--yellow); text-decoration: underline; }
 
-h1 {
-  font-size:1.25rem;
-  font-weight:400;
-  text-transform:lowercase;
-  color:var(--yellow);
-}
-
-h1 a {
-  color: var(--yellow);
-  text-decoration: underline;
-}
-
-p {
-  font-size:0.9rem;
-  color: var(--sub);
-}
+p { font-size:.85rem; color: var(--sub); margin-bottom:1rem; }
 
 button {
   border:none;
-  border-radius:8px;
-  padding:0.95rem;
+  border-radius:6px;
+  padding:.8rem;
   width:100%;
   font-family: var(--font);
-  font-size:0.95rem;
+  font-size:.9rem;
   cursor:pointer;
-  transition: all .22s ease;
+  transition:.25s ease;
 }
 
-.gen-btn {
-  background:var(--red);
-  color:white;
-}
+.gen-btn { background:var(--red); color:white; margin-bottom:0.5rem; }
+.gen-btn:hover { background:var(--red-hover); transform:scale(1.03); }
 
-.gen-btn:hover {
-  background:var(--red-hover);
-  transform:scale(1.02);
-}
+.web-btn { background:transparent; border:1px solid var(--yellow-muted); color:var(--yellow-muted); display:none; margin-bottom:0.5rem; }
+.web-btn:hover { border-color: var(--yellow); color: var(--yellow); }
 
-.web-btn {
-  background:transparent;
-  border:1px solid var(--yellow-muted);
-  color:var(--yellow-muted);
-  display:none;
-}
+.separator { font-size:.75rem; color:var(--sub); opacity:0; margin-bottom:0.5rem; transition:.4s ease; }
+.separator.show { opacity:1; }
 
-.web-btn:hover {
-  border-color: var(--yellow);
-  color: var(--yellow);
-}
+.qr-wrapper { display:none; flex-direction:column; align-items:center; gap:.4rem; opacity:0; transform:translateY(8px); transition:.4s ease; margin-bottom:0.5rem; }
+.qr-wrapper.show { opacity:1; transform:translateY(0); }
 
-.separator {
-  font-size:0.8rem;
+.qr-note { font-size:.72rem; color:var(--sub); text-transform: lowercase; margin-bottom:0.25rem; }
+.qr-box { background: var(--box); padding:12px; border-radius:8px; }
+
+#qrContainer svg { width: 140px; height: 140px; }
+
+.last-code-container { display:flex; flex-direction:column; align-items:center; gap:0.25rem; margin-top:0.25rem; }
+
+.last-used, .code-display {
+  font-size:.72rem;
   color:var(--sub);
   opacity:0;
-  margin:0.4rem 0;
-  transition:opacity .4s ease;
+  transition:.3s ease;
 }
 
-.separator.show {
-  opacity:1;
-}
+.last-used.visible, .code-display.visible { opacity:1; }
 
-.qr-wrapper {
-  display:none;
-  flex-direction:column;
-  align-items:center;
-  gap:0.6rem;
-  opacity:0;
-  transform:translateY(6px);
-  transition:all .4s ease;
-}
+.code-display { font-style: italic; }
 
-.qr-wrapper.show {
-  opacity:1;
-  transform:translateY(0);
-}
-
-.qr-note {
-  font-size:0.78rem;
-  color:var(--sub);
-  text-transform:lowercase;
-}
-
-.qr-box {
-  background: var(--box);
-  padding:14px;
-  border-radius:10px;
-}
-
-#qrContainer svg {
-  width: 148px;
-  height: 148px;
-}
-
-.last-code-container {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:0.4rem;
-  font-size:0.78rem;
-  color:var(--sub);
-  opacity:0;
-  transition:opacity .5s ease;
-}
-
-.last-code-container.visible {
-  opacity:1;
-}
-
-.code-display {
-  color:var(--yellow);
-  font-style:italic;
-  letter-spacing:0.5px;
-}
-
-@keyframes fadeIn {
-  from {opacity:0; transform:translateY(12px);}
-  to   {opacity:1; transform:translateY(0);}
-}
+@keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
 </style>
 </head>
 
 <body>
-
 <div class="wrapper">
 
-  <div class="header-area">
-    <h1>kāfēi by <a href="https://eys0.fyi" target="_blank">@eyus00</a></h1>
-    <p>generate a new link below</p>
+<h1>kāfēi by <a href="https://eys0.fyi" target="_blank">@eyus00</a></h1>
+<p>generate a new link below</p>
+
+<button id="genBtn" class="gen-btn">generate</button>
+
+<button id="webBtn" class="web-btn" onclick="openLink('web')">open web</button>
+
+<div id="separator" class="separator">— or —</div>
+
+<div id="qrWrapper" class="qr-wrapper">
+  <div class="qr-note">scan to open app & claim</div>
+  <div class="qr-box">
+    <div id="qrContainer"></div>
   </div>
+</div>
 
-  <button id="genBtn" class="gen-btn">generate</button>
-
-  <button id="webBtn" class="web-btn" onclick="openLink('web')">open web</button>
-
-  <div id="separator" class="separator">— or —</div>
-
-  <div id="qrWrapper" class="qr-wrapper">
-    <div class="qr-note">scan to open app & claim</div>
-    <div class="qr-box">
-      <div id="qrContainer"></div>
-    </div>
-  </div>
-
-  <div id="lastCodeContainer" class="last-code-container">
-    <div id="lastUsed"></div>
-    <div id="codeDisplay" class="code-display"></div>
-  </div>
+<div class="last-code-container">
+  <div id="lastUsed" class="last-used"></div>
+  <div id="codeDisplay" class="code-display"></div>
+</div>
 
 </div>
 
 <script>
-let webUrl = '';
-let appUrl = '';
-const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-let lastCode = '';
+let webUrl='', appUrl='';
+let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let lastCode='';
 
-const genBtn        = document.getElementById("genBtn");
-const webBtn        = document.getElementById("webBtn");
-const separator     = document.getElementById("separator");
-const qrWrapper     = document.getElementById("qrWrapper");
-const qrContainer   = document.getElementById("qrContainer");
-const lastCodeCont  = document.getElementById("lastCodeContainer");
-const lastUsedEl    = document.getElementById("lastUsed");
-const codeEl        = document.getElementById("codeDisplay");
+const genBtn = document.getElementById("genBtn");
+const webBtn = document.getElementById("webBtn");
+const separator = document.getElementById("separator");
+const qrWrapper = document.getElementById("qrWrapper");
+const qrContainer = document.getElementById("qrContainer");
+const lastUsedEl = document.getElementById("lastUsed");
+const codeEl = document.getElementById("codeDisplay");
 
-function generateRandomCode(len = 14) {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  let code = '';
-  for(let i = 0; i < len; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return code;
+function generateRandomCode(len=14){
+  const chars='abcdefghijklmnopqrstuvwxyz0123456789';
+  return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
 }
 
-function formatDateTime(date) {
-  const d = String(date.getDate()).padStart(2, '0');
-  const m = String(date.getMonth() + 1).padStart(2, '0');
+// format time and date DD.MM.YYYY at HH:MM
+function formatDateTime(date){
+  const d = String(date.getDate()).padStart(2,'0');
+  const m = String(date.getMonth()+1).padStart(2,'0');
   const y = date.getFullYear();
-  const h = String(date.getHours()).padStart(2, '0');
-  const min = String(date.getMinutes()).padStart(2, '0');
+  const h = String(date.getHours()).padStart(2,'0');
+  const min = String(date.getMinutes()).padStart(2,'0');
   return `${d}.${m}.${y} at ${h}:${min}`;
 }
 
-// Load previous state
-window.addEventListener("DOMContentLoaded", () => {
+// On load, restore last code if exists
+window.addEventListener("DOMContentLoaded", ()=>{
+  const lastTime = localStorage.getItem("lastUsedTime");
   const storedCode = localStorage.getItem("lastUsedCode");
-  const storedTime = localStorage.getItem("lastUsedTime");
-
-  if (storedCode && storedTime) {
+  if(lastTime && storedCode){
     lastCode = storedCode;
-    genBtn.textContent = "regenerate";
-    lastUsedEl.textContent = `last used on ${storedTime}`;
-    codeEl.textContent = `#${storedCode}`;
-    lastCodeCont.classList.add("visible");
+    genBtn.textContent="regenerate";
+    lastUsedEl.textContent=`last used on ${lastTime}`;
+    lastUsedEl.classList.add("visible");
+    codeEl.textContent=`#${lastCode}`;
+    codeEl.classList.add("visible");
   }
-
-  // Force hide on load
-  webBtn.style.display = "none";
-  separator.style.display = "none";
-  qrWrapper.style.display = "none";
+  // hide elements that appear only after generating
+  webBtn.style.display="none";
+  separator.style.display="none";
+  qrWrapper.style.display="none";
 });
 
-function generateLinks() {
-  const code = generateRandomCode();
+genBtn.addEventListener("click", generateLinks);
+
+function generateLinks(){
+  const code=generateRandomCode();
   lastCode = code;
   localStorage.setItem("lastUsedCode", code);
 
-  const interactionId = '69319993592973aff52a2f84';
-  webUrl = `https://link.mcdapps.com/fi/mcfeedback?code=${code}`;
-  const deepWeb = `https://mcdapps.com/interaction/${interactionId}?code=${code}`;
-  appUrl = `gmalite://gmalite-smartweb?weburl=${encodeURIComponent(deepWeb)}`;
+  const interactionId='69319993592973aff52a2f84';
+  webUrl=`https://link.mcdapps.com/fi/mcfeedback?code=${code}`;
+  const deepWeb=`https://mcdapps.com/interaction/${interactionId}?code=${code}`;
+  appUrl=`gmalite://gmalite-smartweb?weburl=${encodeURIComponent(deepWeb)}`;
 
   const now = new Date();
-  const friendlyTime = formatDateTime(now);
-  localStorage.setItem("lastUsedTime", friendlyTime);
+  const formatted = formatDateTime(now);
+  localStorage.setItem("lastUsedTime", formatted);
 
-  // Update UI
-  genBtn.textContent = "regenerate";
+  genBtn.textContent="regenerate";
 
-  lastUsedEl.textContent = `last used on ${friendlyTime}`;
-  codeEl.textContent = `#${code}`;
-  lastCodeCont.classList.add("visible");
+  lastUsedEl.textContent=`last used on ${formatted}`;
+  lastUsedEl.classList.add("visible");
 
-  if (!isMobile) {
-    // Desktop → show QR
-    separator.style.display = "block";
-    qrWrapper.style.display = "flex";
+  codeEl.textContent=`#${code}`;
+  codeEl.classList.add("visible");
+
+  if(!isMobile){
+    separator.style.display="block";
+    separator.classList.add("show");
+
+    qrWrapper.style.display="flex";
     qrContainer.innerHTML = "";
-
-    new QRCode(qrContainer, {
+    new QRCode(qrContainer,{
       text: appUrl,
-      width: 148,
-      height: 148,
-      colorDark: "#ffc72c",
-      colorLight: "transparent",
-      correctLevel: QRCode.CorrectLevel.L,
-      useSVG: true
+      width:140,
+      height:140,
+      colorDark:"#ffc72c",
+      colorLight:"transparent",
+      correctLevel:QRCode.CorrectLevel.L,
+      useSVG:true
     });
-
-    // Small delay helps smooth appearance
-    requestAnimationFrame(() => {
-      separator.classList.add("show");
-      qrWrapper.classList.add("show");
-    });
+    setTimeout(()=>qrWrapper.classList.add("show"),10);
   } else {
-    separator.style.display = "none";
-    qrWrapper.style.display = "none";
+    qrWrapper.style.display="none";
+    separator.style.display="none";
   }
 
-  // Always show web button on desktop & mobile
-  webBtn.style.display = "block";
+  webBtn.style.display="block";
 }
 
-function openLink(type) {
-  if (type === 'web' && webUrl) {
-    window.open(webUrl, '_blank');
-  }
+function openLink(type){
+  if(type==='web' && webUrl) window.open(webUrl,'_blank');
 }
-
-genBtn.addEventListener("click", generateLinks);
 </script>
-
 </body>
 </html>
