@@ -29,7 +29,8 @@ html, body {
   color:white;
   display:flex;
   justify-content:center;
-  align-items:center;
+  align-items:flex-start;
+  padding-top:2rem;
 }
 
 .wrapper {
@@ -96,6 +97,26 @@ button {
 
 .code-display { font-style: italic; }
 
+.note-container {
+  width:100%;
+  margin-top:1rem;
+  text-align:left;
+}
+
+.note-toggle {
+  font-size:.85rem;
+  color:var(--sub);
+  cursor:pointer;
+  user-select:none;
+}
+
+.note-content {
+  font-size:.72rem;
+  color:var(--sub);
+  margin-top:.25rem;
+  display:none;
+}
+
 @keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
 </style>
 </head>
@@ -108,14 +129,11 @@ button {
 
 <button id="genBtn" class="gen-btn">generate</button>
 
-<!-- Web button always available after generate -->
 <button id="webBtn" class="web-btn" onclick="openLink('web')">open web</button>
-<!-- Mobile app button -->
 <button id="appBtn" class="app-btn" onclick="openLink('app')">open app</button>
 
 <div id="separator" class="separator">— or —</div>
 
-<!-- QR for desktop app -->
 <div id="qrWrapper" class="qr-wrapper">
   <div class="qr-note">scan to open app & claim</div>
   <div class="qr-box">
@@ -126,6 +144,14 @@ button {
 <div class="last-code-container">
   <div id="lastUsed" class="last-used"></div>
   <div id="codeDisplay" class="code-display"></div>
+</div>
+
+<!-- Collapsible Note -->
+<div class="note-container">
+  <div class="note-toggle" onclick="toggleNote()">&#x3C; note</div>
+  <div id="noteContent" class="note-content">
+    Interaction codes may expire. If expired, the app QR/button might not work. In such cases, try using “open web” button to claim the reward.
+  </div>
 </div>
 
 </div>
@@ -144,12 +170,20 @@ const qrContainer = document.getElementById("qrContainer");
 const lastUsedEl = document.getElementById("lastUsed");
 const codeEl = document.getElementById("codeDisplay");
 
+function toggleNote(){
+  const content = document.getElementById("noteContent");
+  if(content.style.display==="block"){
+    content.style.display="none";
+  } else {
+    content.style.display="block";
+  }
+}
+
 function generateRandomCode(len=14){
   const chars='abcdefghijklmnopqrstuvwxyz0123456789';
   return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
 }
 
-// format date/time DD.MM.YYYY at HH:MM
 function formatDateTime(date){
   const d = String(date.getDate()).padStart(2,'0');
   const m = String(date.getMonth()+1).padStart(2,'0');
@@ -159,7 +193,6 @@ function formatDateTime(date){
   return `${d}.${m}.${y} at ${h}:${min}`;
 }
 
-// load history
 window.addEventListener("DOMContentLoaded", ()=>{
   const lastTime = localStorage.getItem("lastUsedTime");
   const storedCode = localStorage.getItem("lastUsedCode");
@@ -169,7 +202,6 @@ window.addEventListener("DOMContentLoaded", ()=>{
     lastUsedEl.textContent=`last used on ${lastTime}`;
     lastUsedEl.classList.add("visible");
   }
-  // hide optional elements initially
   webBtn.style.display="none";
   appBtn.style.display="none";
   separator.style.display="none";
@@ -197,16 +229,13 @@ function generateLinks(){
   lastUsedEl.textContent=`last used on ${formatted}`;
   lastUsedEl.classList.add("visible");
 
-  // only show #code after generate
   codeEl.textContent=`#${code}`;
   codeEl.classList.add("visible");
 
-  // clear previous QR if exists
   qrContainer.innerHTML="";
   qrWrapper.classList.remove("show");
   separator.classList.remove("show");
 
-  // display elements based on device
   webBtn.style.display="block";
   if(isMobile){
     appBtn.style.display="block";
