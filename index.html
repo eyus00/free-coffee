@@ -123,7 +123,7 @@ button {
 <script>
 let webUrl='', appUrl='';
 let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-let lastCode='';
+let lastCode='', qrObj=null;
 
 const genBtn = document.getElementById("genBtn");
 const webBtn = document.getElementById("webBtn");
@@ -138,7 +138,7 @@ function generateRandomCode(len=14){
   return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
 }
 
-// format time and date DD.MM.YYYY at HH:MM
+// format date/time DD.MM.YYYY at HH:MM
 function formatDateTime(date){
   const d = String(date.getDate()).padStart(2,'0');
   const m = String(date.getMonth()+1).padStart(2,'0');
@@ -148,7 +148,7 @@ function formatDateTime(date){
   return `${d}.${m}.${y} at ${h}:${min}`;
 }
 
-// On load, restore last code if exists
+// load history
 window.addEventListener("DOMContentLoaded", ()=>{
   const lastTime = localStorage.getItem("lastUsedTime");
   const storedCode = localStorage.getItem("lastUsedCode");
@@ -157,10 +157,8 @@ window.addEventListener("DOMContentLoaded", ()=>{
     genBtn.textContent="regenerate";
     lastUsedEl.textContent=`last used on ${lastTime}`;
     lastUsedEl.classList.add("visible");
-    codeEl.textContent=`#${lastCode}`;
-    codeEl.classList.add("visible");
   }
-  // hide elements that appear only after generating
+  // hide elements only needed after generate
   webBtn.style.display="none";
   separator.style.display="none";
   qrWrapper.style.display="none";
@@ -187,16 +185,20 @@ function generateLinks(){
   lastUsedEl.textContent=`last used on ${formatted}`;
   lastUsedEl.classList.add("visible");
 
+  // only show #code after generate, hide previous QR/separator properly
   codeEl.textContent=`#${code}`;
   codeEl.classList.add("visible");
+
+  // clear previous QR if exists
+  qrContainer.innerHTML="";
+  qrWrapper.classList.remove("show");
 
   if(!isMobile){
     separator.style.display="block";
     separator.classList.add("show");
 
     qrWrapper.style.display="flex";
-    qrContainer.innerHTML = "";
-    new QRCode(qrContainer,{
+    qrObj = new QRCode(qrContainer,{
       text: appUrl,
       width:140,
       height:140,
