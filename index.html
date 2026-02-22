@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>kāfēi</title>
+  <title>kāfēi by @eyus00</title>
 
-  <!-- QR Code Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
@@ -18,12 +17,8 @@
       --mcd-yellow-muted: #d1a821;
       --mcd-text: #f5f5f5;
       --mcd-subtext: #9b9b9b;
-
-      --eyus-accent: #751A19;
-      --eyus-accent-hover: #5e1413;
-
       --font-clean: ui-monospace, SFMono-Regular, Menlo, monospace;
-      --main-transition: all 0.25s ease;
+      --main-transition: all 0.3s ease;
     }
 
     * {
@@ -46,7 +41,7 @@
 
     .wrapper {
       background: var(--mcd-card);
-      border-radius: 10px;
+      border-radius: 12px;
       width: 100%;
       max-width: 420px;
       padding: 2rem 1.5rem;
@@ -54,9 +49,9 @@
       flex-direction: column;
       align-items: center;
       gap: 1.25rem;
-      position: relative;
       margin: 0 1rem;
-      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+      animation: fadeIn 0.6s ease;
     }
 
     h1 {
@@ -67,12 +62,8 @@
     }
 
     h1 a {
-      color: var(--eyus-accent);
-      text-decoration: none;
-    }
-
-    h1 a:hover {
-      color: var(--eyus-accent-hover);
+      color: var(--mcd-yellow);
+      text-decoration: underline;
     }
 
     p {
@@ -83,7 +74,7 @@
 
     button {
       border: none;
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 0.8rem;
       font-size: 0.95rem;
       text-transform: lowercase;
@@ -100,6 +91,7 @@
 
     .gen-btn:hover {
       background: var(--mcd-red-hover);
+      transform: scale(1.03);
     }
 
     .button-row {
@@ -107,6 +99,14 @@
       width: 100%;
       justify-content: space-between;
       gap: 0.6rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.4s ease;
+    }
+
+    .button-row.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .web-btn,
@@ -115,7 +115,6 @@
       background: transparent;
       border: 1px solid var(--mcd-yellow-muted);
       color: var(--mcd-yellow-muted);
-      transition: var(--main-transition);
     }
 
     .web-btn:hover,
@@ -125,12 +124,29 @@
       background: #1f1f1f;
     }
 
-    #qrContainer {
+    #qrWrapper {
       display: none;
-      margin-top: 0.5rem;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: all 0.4s ease;
+    }
+
+    #qrWrapper.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #qrContainer {
       padding: 10px;
-      background: #1f1f1f;
-      border-radius: 8px;
+    }
+
+    .qr-note {
+      font-size: 0.75rem;
+      color: var(--mcd-subtext);
+      text-transform: lowercase;
     }
 
     .last-used,
@@ -138,20 +154,17 @@
       font-size: 0.8rem;
       color: var(--mcd-subtext);
       text-transform: lowercase;
-      visibility: hidden;
       opacity: 0;
       transition: opacity 0.4s ease;
     }
 
     .visible {
-      visibility: visible;
       opacity: 1;
     }
 
-    @media (max-width: 480px) {
-      .wrapper {
-        padding: 1.5rem 1rem;
-      }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
@@ -164,11 +177,14 @@
     <button id="genBtn" class="gen-btn" onclick="generateLinks()">generate</button>
 
     <div id="buttonRow" class="button-row">
-      <button id="webBtn" class="web-btn" onclick="openLink('web')">open web</button>
+      <button class="web-btn" onclick="openLink('web')">open web</button>
       <button id="appBtn" class="app-btn" onclick="openLink('app')">open app</button>
     </div>
 
-    <div id="qrContainer"></div>
+    <div id="qrWrapper">
+      <div id="qrContainer"></div>
+      <div class="qr-note">scan to open app & claim</div>
+    </div>
 
     <div id="lastUsed" class="last-used"></div>
     <div id="codeDisplay" class="code-display"></div>
@@ -180,76 +196,69 @@
     let lastCode = '';
     let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const lastTime = localStorage.getItem("lastUsedTime");
-      const el = document.getElementById("lastUsed");
-      if (lastTime) {
-        el.textContent = `last used on ${lastTime}`;
-        el.classList.add("visible");
-      }
-    });
-
     function generateRandomCode(length = 14) {
       const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-      return Array.from({ length }, () => 
+      return Array.from({ length }, () =>
         chars[Math.floor(Math.random() * chars.length)]
       ).join('');
     }
 
     function formatDateTime(date) {
-      const day = String(date.getDate()).padStart(2, '0');
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const year = date.getFullYear();
-      const hours = String(date.getHours()).padStart(2, '0');
-      const minutes = String(date.getMinutes()).padStart(2, '0');
-      return `${day}.${month}.${year} at ${hours}:${minutes}`;
+      return `${String(date.getDate()).padStart(2,'0')}.${String(date.getMonth()+1).padStart(2,'0')}.${date.getFullYear()} at ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
     }
 
     function generateLinks() {
       const code = generateRandomCode();
       lastCode = code;
 
-      const baseWeb = 'https://link.mcdapps.com/fi/mcfeedback?code=';
       const interactionId = '69319993592973aff52a2f84';
-
-      webUrl = baseWeb + code;
+      webUrl = `https://link.mcdapps.com/fi/mcfeedback?code=${code}`;
 
       const deepWebUrl = `https://mcdapps.com/interaction/${interactionId}?code=${code}`;
       const encodedWebUrl = encodeURIComponent(deepWebUrl);
       appUrl = `gmalite://gmalite-smartweb?weburl=${encodedWebUrl}`;
 
-      document.getElementById('buttonRow').style.display = 'flex';
+      const buttonRow = document.getElementById('buttonRow');
+      buttonRow.style.display = 'flex';
+      setTimeout(() => buttonRow.classList.add('show'), 10);
 
       const now = new Date();
       const formattedTime = formatDateTime(now);
       localStorage.setItem("lastUsedTime", formattedTime);
 
-      const el = document.getElementById("lastUsed");
-      el.textContent = `last used on ${formattedTime}`;
-      el.classList.add("visible");
+      const lastEl = document.getElementById("lastUsed");
+      lastEl.textContent = `last used on ${formattedTime}`;
+      lastEl.classList.add("visible");
 
-      const codeEl = document.getElementById('codeDisplay');
+      const codeEl = document.getElementById("codeDisplay");
       codeEl.textContent = `code: ${lastCode}`;
-      codeEl.classList.add('visible');
+      codeEl.classList.add("visible");
 
       document.getElementById("genBtn").textContent = "regenerate";
 
+      const qrWrapper = document.getElementById("qrWrapper");
       const qrContainer = document.getElementById("qrContainer");
       qrContainer.innerHTML = "";
 
       if (!isMobile) {
         document.getElementById("appBtn").style.display = "none";
-        qrContainer.style.display = "block";
+        qrWrapper.style.display = "flex";
 
         new QRCode(qrContainer, {
           text: appUrl,
           width: 180,
-          height: 180
+          height: 180,
+          colorDark: "#ffc72c",
+          colorLight: "transparent",
+          correctLevel: QRCode.CorrectLevel.H
         });
+
+        setTimeout(() => qrWrapper.classList.add("show"), 10);
 
       } else {
         document.getElementById("appBtn").style.display = "block";
-        qrContainer.style.display = "none";
+        qrWrapper.style.display = "none";
+        qrWrapper.classList.remove("show");
       }
     }
 
