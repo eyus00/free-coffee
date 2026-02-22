@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>kāfēi by @eyus00</title>
 
-<!-- QRCode.js library -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
@@ -22,43 +21,143 @@
 }
 
 * { box-sizing: border-box; margin:0; padding:0; }
+
 html, body {
-  height:100%; background: var(--bg); font-family: var(--font);
-  color:white; display:flex; justify-content:center; align-items:center;
+  height:100%;
+  background: var(--bg);
+  font-family: var(--font);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
 }
 
 .wrapper {
-  background: var(--card); border-radius:12px; width:100%; max-width:420px;
-  padding:2rem 1.5rem; display:flex; flex-direction:column; align-items:center;
-  gap:1.2rem; animation: fadeIn .5s ease;
+  background: var(--card);
+  border-radius:12px;
+  width:100%;
+  max-width:420px;
+  padding:2rem 1.5rem;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1.2rem;
+  animation: fadeIn .5s ease;
 }
 
-h1 { font-size:1.2rem; font-weight:400; text-transform:lowercase; color:var(--yellow); }
-h1 a { color: var(--yellow); text-decoration: underline; }
-p { font-size:.85rem; color: var(--sub); text-transform: lowercase; }
+h1 {
+  font-size:1.2rem;
+  font-weight:400;
+  text-transform:lowercase;
+  color:var(--yellow);
+}
+
+h1 a {
+  color: var(--yellow);
+  text-decoration: underline;
+}
+
+p {
+  font-size:.85rem;
+  color: var(--sub);
+  text-transform: lowercase;
+}
 
 button {
-  border:none; border-radius:6px; padding:.8rem; width:100%;
-  font-family: var(--font); font-size:.9rem; cursor:pointer; transition:.25s ease;
+  border:none;
+  border-radius:6px;
+  padding:.8rem;
+  width:100%;
+  font-family: var(--font);
+  font-size:.9rem;
+  cursor:pointer;
+  transition:.25s ease;
 }
-.gen-btn { background:var(--red); color:white; }
-.gen-btn:hover { background:var(--red-hover); transform:scale(1.03); }
-.web-btn { background:transparent; border:1px solid var(--yellow-muted); color:var(--yellow-muted); }
-.web-btn:hover { border-color: var(--yellow); color: var(--yellow); }
 
-.separator { font-size:.75rem; color:var(--sub); opacity:0; transition:.4s ease; }
+.gen-btn {
+  background:var(--red);
+  color:white;
+}
+
+.gen-btn:hover {
+  background:var(--red-hover);
+  transform:scale(1.03);
+}
+
+.web-btn {
+  background:transparent;
+  border:1px solid var(--yellow-muted);
+  color:var(--yellow-muted);
+}
+
+.web-btn:hover {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.separator {
+  font-size:.75rem;
+  color:var(--sub);
+  opacity:0;
+  transition:.4s ease;
+}
+
 .separator.show { opacity:1; }
 
-.qr-wrapper { display:none; flex-direction:column; align-items:center; gap:.6rem; opacity:0; transform:translateY(8px); transition:.4s ease; }
-.qr-wrapper.show { opacity:1; transform:translateY(0); }
+.qr-wrapper {
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  gap:.6rem;
+  opacity:0;
+  transform:translateY(8px);
+  transition:.4s ease;
+}
 
-.qr-note { font-size:.75rem; color:var(--sub); text-transform: lowercase; }
-.qr-box { background: var(--box); padding:16px; border-radius:10px; }
+.qr-wrapper.show {
+  opacity:1;
+  transform:translateY(0);
+}
 
-.last-used, .code-display { font-size:.75rem; color:var(--sub); opacity:0; transition:.3s ease; }
-.visible { opacity:1; }
+.qr-note {
+  font-size:.72rem;
+  color:var(--sub);
+  letter-spacing:.5px;
+}
 
-@keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+.qr-box {
+  background: var(--box);
+  padding:14px;
+  border-radius:10px;
+}
+
+.meta-date {
+  font-size:.72rem;
+  color:var(--sub);
+  font-style:italic;
+  opacity:.85;
+  transition:.3s ease;
+}
+
+.meta-code {
+  font-size:.8rem;
+  letter-spacing:1px;
+  opacity:.95;
+  transition:.3s ease;
+}
+
+.hidden {
+  opacity:0;
+}
+
+.visible {
+  opacity:1;
+}
+
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
 </style>
 </head>
 
@@ -81,8 +180,8 @@ button {
   </div>
 </div>
 
-<div id="lastUsed" class="last-used"></div>
-<div id="codeDisplay" class="code-display"></div>
+<div id="lastUsed" class="meta-date hidden"></div>
+<div id="codeDisplay" class="meta-code hidden"></div>
 
 </div>
 
@@ -95,7 +194,14 @@ function generateRandomCode(len=14){
   return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
 }
 
+function formatDate(date){
+  return date.toLocaleString();
+}
+
 function generateLinks(){
+
+  document.getElementById("qrContainer").innerHTML="";
+
   const code=generateRandomCode();
   const interactionId='69319993592973aff52a2f84';
 
@@ -106,15 +212,16 @@ function generateLinks(){
   document.getElementById("webBtn").style.display="block";
 
   const now=new Date();
-  const time=now.toLocaleString();
-  localStorage.setItem("lastUsedTime", time);
+  const formatted=formatDate(now);
 
   const last=document.getElementById("lastUsed");
-  last.textContent=`last used on ${time}`;
+  last.textContent=`last used on ${formatted}`;
+  last.classList.remove("hidden");
   last.classList.add("visible");
 
   const codeEl=document.getElementById("codeDisplay");
   codeEl.textContent=`code: ${code}`;
+  codeEl.classList.remove("hidden");
   codeEl.classList.add("visible");
 
   if(!isMobile){
@@ -124,12 +231,11 @@ function generateLinks(){
 
     new QRCode(document.getElementById("qrContainer"), {
       text: appUrl,
-      width:180,
-      height:180,
+      width:160,        // smaller = sharper
+      height:160,
       colorDark:"#ffc72c",
       colorLight:"transparent",
-      correctLevel:QRCode.CorrectLevel.L, // LOW = thinner
-      useSVG:true
+      correctLevel:QRCode.CorrectLevel.L
     });
 
     setTimeout(()=>qrWrapper.classList.add("show"),10);
