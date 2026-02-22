@@ -1,302 +1,308 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="manifest" href="/site.webmanifest">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>kāfēi by @eyus00</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>kāfēi by @eyus00</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Favicons -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
 
-<style>
-:root {
-  --bg: #1b1b1b;
-  --card: #262626;
-  --box: #202020;
-  --red: #da291c;
-  --red-hover: #b81f14;
-  --yellow: #ffc72c;
-  --yellow-muted: #d1a821;
-  --sub: #9b9b9b;
-  --font: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
+  <!-- Manifest for PWA -->
+  <link rel="manifest" href="/site.webmanifest">
 
-* { margin:0; padding:0; box-sizing:border-box; }
+  <!-- QR Code library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-html, body {
-  height:100%;
-  background: var(--bg);
-  font-family: var(--font);
-  color:white;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-}
+  <style>
+    :root {
+      --bg: #1b1b1b;
+      --card: #262626;
+      --box: #202020;
+      --red: #da291c;
+      --red-hover: #b81f14;
+      --yellow: #ffc72c;
+      --yellow-muted: #d1a821;
+      --sub: #9b9b9b;
+      --font: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
 
-.wrapper {
-  background: var(--card);
-  border-radius:12px;
-  width:100%;
-  max-width:420px;
-  padding:2rem 1.5rem;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  animation: fadeIn .5s ease;
-}
+    * { margin:0; padding:0; box-sizing:border-box; }
 
-h1 { font-size:1.2rem; font-weight:400; text-transform:lowercase; color:var(--yellow); margin-bottom:0.5rem; }
-h1 a { color: var(--yellow); text-decoration: underline; }
+    html, body {
+      height:100%;
+      background: var(--bg);
+      font-family: var(--font);
+      color:white;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
 
-p { font-size:.85rem; color: var(--sub); margin-bottom:1rem; }
+    .wrapper {
+      background: var(--card);
+      border-radius:12px;
+      width:100%;
+      max-width:420px;
+      padding:2rem 1.5rem;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      animation: fadeIn .5s ease;
+    }
 
-button {
-  border:none;
-  border-radius:6px;
-  padding:.8rem;
-  width:100%;
-  font-family: var(--font);
-  font-size:.9rem;
-  cursor:pointer;
-  transition:.25s ease;
-}
+    h1 { font-size:1.2rem; font-weight:400; text-transform:lowercase; color:var(--yellow); margin-bottom:0.5rem; }
+    h1 a { color: var(--yellow); text-decoration: underline; }
 
-.gen-btn { background:var(--red); color:white; margin-bottom:0.5rem; }
-.gen-btn:hover { background:var(--red-hover); transform:scale(1.03); }
+    p { font-size:.85rem; color: var(--sub); margin-bottom:1rem; }
 
-.web-btn, .app-btn {
-  background:transparent; 
-  border:1px solid var(--yellow-muted); 
-  color:var(--yellow-muted); 
-  display:none; 
-  margin-bottom:0.5rem;
-}
-.web-btn:hover, .app-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+    button {
+      border:none;
+      border-radius:6px;
+      padding:.8rem;
+      width:100%;
+      font-family: var(--font);
+      font-size:.9rem;
+      cursor:pointer;
+      transition:.25s ease;
+    }
 
-.separator { font-size:.75rem; color:var(--sub); opacity:0; margin-bottom:0.5rem; transition:.4s ease; }
-.separator.show { opacity:1; }
+    .gen-btn { background:var(--red); color:white; margin-bottom:0.5rem; }
+    .gen-btn:hover { background:var(--red-hover); transform:scale(1.03); }
 
-.qr-wrapper { display:none; flex-direction:column; align-items:center; gap:.4rem; opacity:0; transform:translateY(8px); transition:.4s ease; margin-bottom:0.5rem; }
-.qr-wrapper.show { opacity:1; transform:translateY(0); }
+    .web-btn, .app-btn {
+      background:transparent; 
+      border:1px solid var(--yellow-muted); 
+      color:var(--yellow-muted); 
+      display:none; 
+      margin-bottom:0.5rem;
+    }
+    .web-btn:hover, .app-btn:hover { border-color: var(--yellow); color: var(--yellow); }
 
-.qr-note { font-size:.72rem; color:var(--sub); text-transform: lowercase; margin-bottom:0.25rem; }
-.qr-box { background: var(--box); padding:12px; border-radius:8px; }
+    .separator { font-size:.75rem; color:var(--sub); opacity:0; margin-bottom:0.5rem; transition:.4s ease; }
+    .separator.show { opacity:1; }
 
-#qrContainer svg { width: 140px; height: 140px; }
+    .qr-wrapper { display:none; flex-direction:column; align-items:center; gap:.4rem; opacity:0; transform:translateY(8px); transition:.4s ease; margin-bottom:0.5rem; }
+    .qr-wrapper.show { opacity:1; transform:translateY(0); }
 
-.last-code-container { display:flex; flex-direction:column; align-items:center; gap:0.25rem; margin-top:0.25rem; }
+    .qr-note { font-size:.72rem; color:var(--sub); text-transform: lowercase; margin-bottom:0.25rem; }
+    .qr-box { background: var(--box); padding:12px; border-radius:8px; }
 
-.last-used, .code-display {
-  font-size:.72rem;
-  color:var(--sub);
-  opacity:0;
-  transition:.3s ease;
-}
+    #qrContainer svg { width: 140px; height: 140px; }
 
-.last-used.visible, .code-display.visible { opacity:1; }
+    .last-code-container { display:flex; flex-direction:column; align-items:center; gap:0.25rem; margin-top:0.25rem; }
 
-.code-display { font-style: italic; }
+    .last-used, .code-display {
+      font-size:.72rem;
+      color:var(--sub);
+      opacity:0;
+      transition:.3s ease;
+    }
 
-@keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+    .last-used.visible, .code-display.visible { opacity:1; }
 
-/* Bottom collapsible note */
-.bottom-note {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 420px;
-  margin: 0 auto;
-  font-family: var(--font);
-  z-index: 999;
-}
+    .code-display { font-style: italic; }
 
-.note-toggle {
-  background: var(--box);
-  color: var(--sub);
-  padding: 0.6rem 1rem;
-  cursor: pointer;
-  border-radius: 12px 12px 0 0;
-  text-align: center;
-  user-select: none;
-  font-size: .85rem;
-  transition: background .25s;
-}
-.note-toggle:hover { background: #2a2a2a; }
+    @keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
 
-.note-toggle span.arrow {
-  display:inline-block;
-  transition: transform .25s ease;
-}
+    /* Bottom collapsible note */
+    .bottom-note {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      font-family: var(--font);
+      z-index: 999;
+    }
 
-.note-toggle.open span.arrow {
-  transform: rotate(180deg);
-}
+    .note-toggle {
+      background: var(--box);
+      color: var(--sub);
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+      border-radius: 12px 12px 0 0;
+      text-align: center;
+      user-select: none;
+      font-size: .85rem;
+      transition: background .25s;
+    }
+    .note-toggle:hover { background: #2a2a2a; }
 
-.note-content {
-  background: var(--box);
-  color: var(--sub);
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.35s ease, padding 0.25s ease;
-  font-size:.72rem;
-  padding: 0 1rem;
-  border-radius: 0 0 12px 12px;
-  text-align: center;
-}
-.note-content.show {
-  max-height: 200px;
-  padding: 0.5rem 1rem;
-}
-</style>
+    .note-toggle span.arrow {
+      display:inline-block;
+      transition: transform .25s ease;
+    }
+
+    .note-toggle.open span.arrow {
+      transform: rotate(180deg);
+    }
+
+    .note-content {
+      background: var(--box);
+      color: var(--sub);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.25s ease;
+      font-size:.72rem;
+      padding: 0 1rem;
+      border-radius: 0 0 12px 12px;
+      text-align: center;
+    }
+    .note-content.show {
+      max-height: 200px;
+      padding: 0.5rem 1rem;
+    }
+  </style>
 </head>
 
 <body>
-<div class="wrapper">
+  <div class="wrapper">
 
-<h1>kāfēi by <a href="https://eys0.fyi" target="_blank">@eyus00</a></h1>
-<p>generate a new link below</p>
+    <h1>kāfēi by <a href="https://eys0.fyi" target="_blank">@eyus00</a></h1>
+    <p>generate a new link below</p>
 
-<button id="genBtn" class="gen-btn">generate</button>
+    <button id="genBtn" class="gen-btn">generate</button>
 
-<button id="webBtn" class="web-btn" onclick="openLink('web')">open web</button>
-<button id="appBtn" class="app-btn" onclick="openLink('app')">open app</button>
+    <button id="webBtn" class="web-btn" onclick="openLink('web')">open web</button>
+    <button id="appBtn" class="app-btn" onclick="openLink('app')">open app</button>
 
-<div id="separator" class="separator">— or —</div>
+    <div id="separator" class="separator">— or —</div>
 
-<div id="qrWrapper" class="qr-wrapper">
-  <div class="qr-note">scan to open app & claim</div>
-  <div class="qr-box">
-    <div id="qrContainer"></div>
+    <div id="qrWrapper" class="qr-wrapper">
+      <div class="qr-note">scan to open app & claim</div>
+      <div class="qr-box">
+        <div id="qrContainer"></div>
+      </div>
+    </div>
+
+    <div class="last-code-container">
+      <div id="lastUsed" class="last-used"></div>
+      <div id="codeDisplay" class="code-display"></div>
+    </div>
+
   </div>
-</div>
 
-<div class="last-code-container">
-  <div id="lastUsed" class="last-used"></div>
-  <div id="codeDisplay" class="code-display"></div>
-</div>
-
-</div>
-
-<!-- Bottom collapsible note -->
-<div class="bottom-note">
-  <div id="noteToggle" class="note-toggle"><span class="arrow">▲</span> Note</div>
-  <div id="noteContent" class="note-content">
-    Interaction ID might expire. When expired, the app QR/button might not work. In such cases, try using “open web” button to claim the reward.
+  <!-- Bottom collapsible note -->
+  <div class="bottom-note">
+    <div id="noteToggle" class="note-toggle"><span class="arrow">▲</span> Note</div>
+    <div id="noteContent" class="note-content">
+      Interaction ID might expire. When expired, the app QR/button might not work. In such cases, try using “open web” button to claim the reward.
+    </div>
   </div>
-</div>
 
-<script>
-let webUrl='', appUrl='';
-let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-let lastCode='', qrObj=null;
+  <script>
+    let webUrl='', appUrl='';
+    let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    let lastCode='', qrObj=null;
 
-const genBtn = document.getElementById("genBtn");
-const webBtn = document.getElementById("webBtn");
-const appBtn = document.getElementById("appBtn");
-const separator = document.getElementById("separator");
-const qrWrapper = document.getElementById("qrWrapper");
-const qrContainer = document.getElementById("qrContainer");
-const lastUsedEl = document.getElementById("lastUsed");
-const codeEl = document.getElementById("codeDisplay");
+    const genBtn = document.getElementById("genBtn");
+    const webBtn = document.getElementById("webBtn");
+    const appBtn = document.getElementById("appBtn");
+    const separator = document.getElementById("separator");
+    const qrWrapper = document.getElementById("qrWrapper");
+    const qrContainer = document.getElementById("qrContainer");
+    const lastUsedEl = document.getElementById("lastUsed");
+    const codeEl = document.getElementById("codeDisplay");
 
-const noteToggle = document.getElementById("noteToggle");
-const noteContent = document.getElementById("noteContent");
-const arrowSpan = noteToggle.querySelector(".arrow");
+    const noteToggle = document.getElementById("noteToggle");
+    const noteContent = document.getElementById("noteContent");
+    const arrowSpan = noteToggle.querySelector(".arrow");
 
-noteToggle.addEventListener("click", ()=>{
-  noteContent.classList.toggle("show");
-  noteToggle.classList.toggle("open");
-});
-
-function generateRandomCode(len=14){
-  const chars='abcdefghijklmnopqrstuvwxyz0123456789';
-  return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
-}
-
-function formatDateTime(date){
-  const d = String(date.getDate()).padStart(2,'0');
-  const m = String(date.getMonth()+1).padStart(2,'0');
-  const y = date.getFullYear();
-  const h = String(date.getHours()).padStart(2,'0');
-  const min = String(date.getMinutes()).padStart(2,'0');
-  return `${d}.${m}.${y} at ${h}:${min}`;
-}
-
-window.addEventListener("DOMContentLoaded", ()=>{
-  const lastTime = localStorage.getItem("lastUsedTime");
-  const storedCode = localStorage.getItem("lastUsedCode");
-  if(lastTime && storedCode){
-    lastCode = storedCode;
-    genBtn.textContent="regenerate";
-    lastUsedEl.textContent=`last used on ${lastTime}`;
-    lastUsedEl.classList.add("visible");
-  }
-  webBtn.style.display="none";
-  appBtn.style.display="none";
-  separator.style.display="none";
-  qrWrapper.style.display="none";
-});
-
-genBtn.addEventListener("click", generateLinks);
-
-function generateLinks(){
-  const code=generateRandomCode();
-  lastCode = code;
-  localStorage.setItem("lastUsedCode", code);
-
-  const interactionId='69319993592973aff52a2f84';
-  webUrl=`https://link.mcdapps.com/fi/mcfeedback?code=${code}`;
-  const deepWeb=`https://mcdapps.com/interaction/${interactionId}?code=${code}`;
-  appUrl=`gmalite://gmalite-smartweb?weburl=${encodeURIComponent(deepWeb)}`;
-
-  const now = new Date();
-  const formatted = formatDateTime(now);
-  localStorage.setItem("lastUsedTime", formatted);
-
-  genBtn.textContent="regenerate";
-
-  lastUsedEl.textContent=`last used on ${formatted}`;
-  lastUsedEl.classList.add("visible");
-
-  codeEl.textContent=`#${code}`;
-  codeEl.classList.add("visible");
-
-  qrContainer.innerHTML="";
-  qrWrapper.classList.remove("show");
-  separator.classList.remove("show");
-
-  webBtn.style.display="block";
-  if(isMobile){
-    appBtn.style.display="block";
-    qrWrapper.style.display="none";
-    separator.style.display="none";
-  } else {
-    appBtn.style.display="none";
-    separator.style.display="block";
-    separator.classList.add("show");
-    qrWrapper.style.display="flex";
-    qrObj = new QRCode(qrContainer,{
-      text: appUrl,
-      width:140,
-      height:140,
-      colorDark:"#ffc72c",
-      colorLight:"transparent",
-      correctLevel:QRCode.CorrectLevel.L,
-      useSVG:true
+    noteToggle.addEventListener("click", ()=>{
+      noteContent.classList.toggle("show");
+      noteToggle.classList.toggle("open");
     });
-    setTimeout(()=>qrWrapper.classList.add("show"),10);
-  }
-}
 
-function openLink(type){
-  if(type==='web' && webUrl) window.open(webUrl,'_blank');
-  if(type==='app' && appUrl) window.location.href = appUrl;
-}
-</script>
+    function generateRandomCode(len=14){
+      const chars='abcdefghijklmnopqrstuvwxyz0123456789';
+      return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+    }
+
+    function formatDateTime(date){
+      const d = String(date.getDate()).padStart(2,'0');
+      const m = String(date.getMonth()+1).padStart(2,'0');
+      const y = date.getFullYear();
+      const h = String(date.getHours()).padStart(2,'0');
+      const min = String(date.getMinutes()).padStart(2,'0');
+      return `${d}.${m}.${y} at ${h}:${min}`;
+    }
+
+    window.addEventListener("DOMContentLoaded", ()=>{
+      const lastTime = localStorage.getItem("lastUsedTime");
+      const storedCode = localStorage.getItem("lastUsedCode");
+      if(lastTime && storedCode){
+        lastCode = storedCode;
+        genBtn.textContent="regenerate";
+        lastUsedEl.textContent=`last used on ${lastTime}`;
+        lastUsedEl.classList.add("visible");
+      }
+      webBtn.style.display="none";
+      appBtn.style.display="none";
+      separator.style.display="none";
+      qrWrapper.style.display="none";
+    });
+
+    genBtn.addEventListener("click", generateLinks);
+
+    function generateLinks(){
+      const code=generateRandomCode();
+      lastCode = code;
+      localStorage.setItem("lastUsedCode", code);
+
+      const interactionId='69319993592973aff52a2f84';
+      webUrl=`https://link.mcdapps.com/fi/mcfeedback?code=${code}`;
+      const deepWeb=`https://mcdapps.com/interaction/${interactionId}?code=${code}`;
+      appUrl=`gmalite://gmalite-smartweb?weburl=${encodeURIComponent(deepWeb)}`;
+
+      const now = new Date();
+      const formatted = formatDateTime(now);
+      localStorage.setItem("lastUsedTime", formatted);
+
+      genBtn.textContent="regenerate";
+
+      lastUsedEl.textContent=`last used on ${formatted}`;
+      lastUsedEl.classList.add("visible");
+
+      codeEl.textContent=`#${code}`;
+      codeEl.classList.add("visible");
+
+      qrContainer.innerHTML="";
+      qrWrapper.classList.remove("show");
+      separator.classList.remove("show");
+
+      webBtn.style.display="block";
+      if(isMobile){
+        appBtn.style.display="block";
+        qrWrapper.style.display="none";
+        separator.style.display="none";
+      } else {
+        appBtn.style.display="none";
+        separator.style.display="block";
+        separator.classList.add("show");
+        qrWrapper.style.display="flex";
+        qrObj = new QRCode(qrContainer,{
+          text: appUrl,
+          width:140,
+          height:140,
+          colorDark:"#ffc72c",
+          colorLight:"transparent",
+          correctLevel:QRCode.CorrectLevel.L,
+          useSVG:true
+        });
+        setTimeout(()=>qrWrapper.classList.add("show"),10);
+      }
+    }
+
+    function openLink(type){
+      if(type==='web' && webUrl) window.open(webUrl,'_blank');
+      if(type==='app' && appUrl) window.location.href = appUrl;
+    }
+  </script>
 </body>
 </html>
