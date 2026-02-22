@@ -42,7 +42,7 @@ button {
 .gen-btn { background:var(--red); color:white; }
 .gen-btn:hover { background:var(--red-hover); transform:scale(1.03); }
 
-.web-btn { background:transparent; border:1px solid var(--yellow-muted); color:var(--yellow-muted); }
+.web-btn { background:transparent; border:1px solid var(--yellow-muted); color:var(--yellow-muted); display:none; }
 .web-btn:hover { border-color: var(--yellow); color: var(--yellow); }
 
 .separator { font-size:.75rem; color:var(--sub); opacity:0; transition:.4s ease; }
@@ -72,7 +72,7 @@ button {
 
 <button id="genBtn" class="gen-btn">generate</button>
 
-<button id="webBtn" class="web-btn" style="display:none;" onclick="openLink('web')">open web</button>
+<button id="webBtn" class="web-btn" onclick="openLink('web')">open web</button>
 
 <div id="separator" class="separator">— or —</div>
 
@@ -93,27 +93,40 @@ let webUrl='', appUrl='';
 let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 let lastCode='';
 
+const genBtn = document.getElementById("genBtn");
+const webBtn = document.getElementById("webBtn");
+const separator = document.getElementById("separator");
+const qrWrapper = document.getElementById("qrWrapper");
+const qrContainer = document.getElementById("qrContainer");
+const lastUsedEl = document.getElementById("lastUsed");
+const codeEl = document.getElementById("codeDisplay");
+
 function generateRandomCode(len=14){
   const chars='abcdefghijklmnopqrstuvwxyz0123456789';
   return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
 }
 
-// Load previous code if exists
+// On load, restore last code if exists
 window.addEventListener("DOMContentLoaded", ()=>{
   const lastTime = localStorage.getItem("lastUsedTime");
   const storedCode = localStorage.getItem("lastUsedCode");
   if(lastTime && storedCode){
     lastCode = storedCode;
-    document.getElementById("genBtn").textContent="regenerate";
-    document.getElementById("lastUsed").textContent=`last used on ${lastTime}`;
-    document.getElementById("lastUsed").classList.add("visible");
-    document.getElementById("codeDisplay").textContent=`#${lastCode}`;
-    document.getElementById("codeDisplay").classList.add("visible");
-    document.getElementById("webBtn").style.display="block";
+    genBtn.textContent="regenerate";
+    lastUsedEl.textContent=`last used on ${lastTime}`;
+    lastUsedEl.classList.add("visible");
+    codeEl.textContent=`#${lastCode}`;
+    codeEl.classList.add("visible");
+  } else {
+    // hide elements that should only appear after generate
+    webBtn.style.display="none";
+    separator.style.display="none";
+    qrWrapper.style.display="none";
   }
 });
 
-document.getElementById("genBtn").addEventListener("click", generateLinks);
+// Generate / regenerate
+genBtn.addEventListener("click", generateLinks);
 
 function generateLinks(){
   const code=generateRandomCode();
@@ -130,27 +143,22 @@ function generateLinks(){
   localStorage.setItem("lastUsedTime", time);
 
   // Update UI
-  document.getElementById("genBtn").textContent="regenerate";
+  genBtn.textContent="regenerate";
 
-  const lastEl=document.getElementById("lastUsed");
-  lastEl.textContent=`last used on ${time}`;
-  lastEl.classList.add("visible");
+  lastUsedEl.textContent=`last used on ${time}`;
+  lastUsedEl.classList.add("visible");
 
-  const codeEl=document.getElementById("codeDisplay");
   codeEl.textContent=`#${code}`;
   codeEl.classList.add("visible");
 
-  // Show web button
-  document.getElementById("webBtn").style.display="block";
-
+  // Only show web button + QR if mobile is false
   if(!isMobile){
-    document.getElementById("separator").classList.add("show");
-    const qrWrapper=document.getElementById("qrWrapper");
+    separator.style.display="block";
+    separator.classList.add("show");
     qrWrapper.style.display="flex";
 
-    document.getElementById("qrContainer").innerHTML = ""; // clear old QR
-
-    new QRCode(document.getElementById("qrContainer"), {
+    qrContainer.innerHTML = ""; // clear old QR
+    new QRCode(qrContainer, {
       text: appUrl,
       width:140,
       height:140,
@@ -159,9 +167,13 @@ function generateLinks(){
       correctLevel:QRCode.CorrectLevel.L,
       useSVG:true
     });
-
     setTimeout(()=>qrWrapper.classList.add("show"),10);
+  } else {
+    qrWrapper.style.display="none";
+    separator.style.display="none";
   }
+
+  webBtn.style.display="block";
 }
 
 function openLink(type){
