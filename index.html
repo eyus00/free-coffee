@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>kāfēi by @eyus00</title>
 
-<!-- QRCode.js library -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
@@ -33,7 +32,6 @@ html, body { height:100%; background: var(--bg); font-family: var(--font);
 
 h1 { font-size:1.2rem; font-weight:400; text-transform:lowercase; color:var(--yellow); }
 h1 a { color: var(--yellow); text-decoration: underline; }
-
 p { font-size:.85rem; color: var(--sub); text-transform: lowercase; }
 
 button {
@@ -56,7 +54,7 @@ button {
 .qr-note { font-size:.72rem; color:var(--sub); text-transform: lowercase; }
 .qr-box { background: var(--box); padding:12px; border-radius:8px; }
 
-#qrContainer svg { width: 140px; height: 140px; } /* smaller QR */
+#qrContainer svg { width: 140px; height: 140px; }
 
 .last-used, .code-display { font-size:.72rem; color:var(--sub); opacity:0; transition:.3s ease; }
 .last-used.visible, .code-display.visible { opacity:1; }
@@ -95,7 +93,13 @@ let webUrl='', appUrl='';
 let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 let lastCode='';
 
-document.addEventListener("DOMContentLoaded",()=>{
+function generateRandomCode(len=14){
+  const chars='abcdefghijklmnopqrstuvwxyz0123456789';
+  return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+
+// Load previous code if exists
+window.addEventListener("DOMContentLoaded", ()=>{
   const lastTime = localStorage.getItem("lastUsedTime");
   const storedCode = localStorage.getItem("lastUsedCode");
   if(lastTime && storedCode){
@@ -105,13 +109,11 @@ document.addEventListener("DOMContentLoaded",()=>{
     document.getElementById("lastUsed").classList.add("visible");
     document.getElementById("codeDisplay").textContent=`#${lastCode}`;
     document.getElementById("codeDisplay").classList.add("visible");
+    document.getElementById("webBtn").style.display="block";
   }
 });
 
-function generateRandomCode(len=14){
-  const chars='abcdefghijklmnopqrstuvwxyz0123456789';
-  return Array.from({length:len},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
-}
+document.getElementById("genBtn").addEventListener("click", generateLinks);
 
 function generateLinks(){
   const code=generateRandomCode();
@@ -127,9 +129,9 @@ function generateLinks(){
   const time = now.toLocaleString();
   localStorage.setItem("lastUsedTime", time);
 
+  // Update UI
   document.getElementById("genBtn").textContent="regenerate";
 
-  // last used info
   const lastEl=document.getElementById("lastUsed");
   lastEl.textContent=`last used on ${time}`;
   lastEl.classList.add("visible");
@@ -138,6 +140,7 @@ function generateLinks(){
   codeEl.textContent=`#${code}`;
   codeEl.classList.add("visible");
 
+  // Show web button
   document.getElementById("webBtn").style.display="block";
 
   if(!isMobile){
